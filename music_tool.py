@@ -18,8 +18,10 @@ from audio_file import AudioFile
 QUEUE_FILE = os.path.join(tempfile.gettempdir(), "music_tool_queue.txt")
 LOCK_FILE = os.path.join(tempfile.gettempdir(), "music_tool.lock")
 
-# Settings
-WAIT_TIME = 0.8  # Time for other processes to add to queue (seconds)
+# Queue stabilization settings
+WAIT_INTERVAL = 0.3      # Check interval (seconds)
+MAX_WAIT_TIME = 30.0     # Maximum wait time (seconds)
+STABLE_COUNT = 3         # Number of consecutive stable checks before processing
 
 
 def append_to_queue(file_path):
@@ -76,6 +78,38 @@ def clear_queue_and_lock():
             os.remove(LOCK_FILE)
     except:
         pass
+
+
+def wait_for_queue_stable():
+    """
+    Wait until queue stabilizes (no new files added for a period).
+    
+    Returns:
+        Number of files in queue when stable
+    """
+    start_time = time.time()
+    last_count = 0
+    stable_checks = 0
+    
+    while (time.time() - start_time) < MAX_WAIT_TIME:
+        current_count = len(get_queued_files())
+        
+        if current_count == last_count:
+            stable_checks += 1
+            if stable_checks >= STABLE_COUNT:
+                # Queue is stable, ready to process
+                return current_count
+        else:
+            # New files added, reset stability counter
+            stable_checks = 0
+            last_count = current_count
+            print(f"  Files in queue: {current_count}...")
+        
+        time.sleep(WAIT_INTERVAL)
+    
+    # Max wait time reached
+    print(f"  Max wait time ({MAX_WAIT_TIME}s) reached")
+    return len(get_queued_files())
 
 
 def process_file(file_path: str, idx: int, total: int) -> AudioFile:
@@ -221,13 +255,13 @@ def main():
     
     # === Only master process executes from here ===
     
-    # 3) Wait for other processes to add to queue
+    # 3) Wait for queue to stabilize (no new files for ~0.9s)
     print("=" * 60)
     print("Music Tool - Reading File Info")
     print("=" * 60)
     print()
-    print(f"Collecting files... ({WAIT_TIME}s wait)")
-    time.sleep(WAIT_TIME)
+    print("Collecting files (waiting for queue to stabilize)...")
+    file_count = wait_for_queue_stable()
     
     # 4) Get all files from queue
     files = get_queued_files()

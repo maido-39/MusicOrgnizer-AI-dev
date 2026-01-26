@@ -387,56 +387,56 @@ class TagSanitizer:
     @staticmethod
     def sanitize_boolean(value: Any) -> str:
         """
-        Boolean 값 정규화 (COMPILATION 등)
+        Normalize boolean value (COMPILATION, etc.)
         
-        다양한 형식을 처리:
+        Handles various formats:
         - True, "true", "1", "yes" -> "1"
         - False, "false", "0", "no", "" -> "0"
         
         Args:
-            value: boolean 값
+            value: Boolean value
         
         Returns:
-            "1" 또는 "0"
+            "1" or "0"
         """
         if value is None:
             return ""
         
-        # 이미 bool 타입인 경우
+        # Already bool type
         if isinstance(value, bool):
             return "1" if value else "0"
         
-        # 숫자인 경우
+        # Number type
         if isinstance(value, (int, float)):
             return "1" if value else "0"
         
-        # 문자열인 경우
+        # String type
         s = TagSanitizer.sanitize_string(value).lower()
         
         if not s:
             return ""
         
-        # True로 해석되는 값들
+        # Values interpreted as True
         if s in ("1", "true", "yes", "y", "on"):
             return "1"
         
-        # False로 해석되는 값들
+        # Values interpreted as False
         if s in ("0", "false", "no", "n", "off"):
             return "0"
         
-        # 그 외는 빈 값
+        # Otherwise empty value
         return ""
     
     @staticmethod
     def to_bool(value: Any) -> Optional[bool]:
         """
-        값을 boolean으로 변환
+        Convert value to boolean
         
         Args:
-            value: 어떤 값
+            value: Any value
         
         Returns:
-            True, False, 또는 None (변환 불가)
+            True, False, or None (cannot convert)
         """
         sanitized = TagSanitizer.sanitize_boolean(value)
         if sanitized == "1":
@@ -448,13 +448,13 @@ class TagSanitizer:
     @staticmethod
     def is_empty(value: Any) -> bool:
         """
-        값이 비어있는지 확인
+        Check if value is empty
         
         Args:
-            value: 어떤 값
+            value: Any value
         
         Returns:
-            비어있으면 True
+            True if empty
         """
         if value is None:
             return True
@@ -469,7 +469,7 @@ class TagSanitizer:
 
 
 class AudioFormat(Enum):
-    """지원하는 오디오 포맷"""
+    """Supported audio formats"""
     MP3 = "mp3"
     FLAC = "flac"
     OGG = "ogg"
@@ -482,16 +482,16 @@ class AudioFormat(Enum):
 
 @dataclass
 class AudioInfo:
-    """오디오 기술 정보"""
-    length: Optional[float] = None          # 길이 (초)
-    bitrate: Optional[int] = None           # 비트레이트 (kbps)
-    sample_rate: Optional[int] = None       # 샘플레이트 (Hz)
-    channels: Optional[int] = None          # 채널 수
-    bits_per_sample: Optional[int] = None   # 비트 깊이
+    """Audio technical information"""
+    length: Optional[float] = None          # Duration (seconds)
+    bitrate: Optional[int] = None           # Bitrate (kbps)
+    sample_rate: Optional[int] = None       # Sample rate (Hz)
+    channels: Optional[int] = None          # Channel count
+    bits_per_sample: Optional[int] = None   # Bit depth
     
     @property
     def length_formatted(self) -> str:
-        """mm:ss 형식의 길이"""
+        """Duration in mm:ss format"""
         if self.length is None:
             return ""
         minutes = int(self.length // 60)
@@ -511,7 +511,7 @@ class AudioInfo:
 
 @dataclass
 class FileInfo:
-    """파일 시스템 정보"""
+    """File system information"""
     path: str
     filename: str
     extension: str
@@ -520,7 +520,7 @@ class FileInfo:
     
     @property
     def size_formatted(self) -> str:
-        """읽기 쉬운 파일 크기"""
+        """Human-readable file size"""
         if self.size is None:
             return ""
         size = self.size
@@ -543,7 +543,7 @@ class FileInfo:
 
 @dataclass
 class AlbumArt:
-    """앨범 아트 정보"""
+    """Album art information"""
     data: bytes
     mime_type: str
     width: Optional[int] = None
@@ -562,48 +562,48 @@ class AlbumArt:
 
 class AudioFile:
     """
-    오디오 파일 읽기/쓰기 API
+    Audio file read/write API
     
-    사용 예시:
-        # 읽기
+    Usage example:
+        # Reading
         audio = AudioFile("song.mp3")
         print(audio.title)
         print(audio.artist)
         print(audio.get_all_tags())
         
-        # 쓰기
+        # Writing
         audio.title = "New Title"
         audio.set_tags({"artist": "New Artist", "album": "New Album"})
         audio.save()
     """
     
-    # EasyID3에서 지원하는 공통 태그 목록
+    # Common tags supported by EasyID3
     COMMON_TAGS = [
-        "title",           # 제목
-        "artist",          # 아티스트
-        "album",           # 앨범
-        "albumartist",     # 앨범 아티스트
-        "date",            # 날짜/연도
-        "genre",           # 장르
-        "tracknumber",     # 트랙 번호
-        "discnumber",      # 디스크 번호
-        "composer",        # 작곡가
-        "lyricist",        # 작사가
-        "conductor",       # 지휘자
-        "organization",    # 레이블/조직
-        "copyright",       # 저작권
-        "encodedby",       # 인코더
-        "mood",            # 분위기
+        "title",           # Title
+        "artist",          # Artist
+        "album",           # Album
+        "albumartist",     # Album artist
+        "date",            # Date/Year
+        "genre",           # Genre
+        "tracknumber",     # Track number
+        "discnumber",      # Disc number
+        "composer",        # Composer
+        "lyricist",        # Lyricist
+        "conductor",       # Conductor
+        "organization",    # Label/Organization
+        "copyright",       # Copyright
+        "encodedby",       # Encoder
+        "mood",            # Mood
         "bpm",             # BPM
-        "compilation",     # 컴필레이션 앨범 여부 (boolean: "1" or "0")
-        "language",        # 언어
-        "website",         # 웹사이트
-        "comment",         # 코멘트
-        "lyrics",          # 가사
+        "compilation",     # Compilation album flag (boolean: "1" or "0")
+        "language",        # Language
+        "website",         # Website
+        "comment",         # Comment
+        "lyrics",          # Lyrics
         "isrc",            # ISRC
-        "barcode",         # 바코드
-        "catalognumber",   # 카탈로그 번호
-        "media",           # 미디어 타입
+        "barcode",         # Barcode
+        "catalognumber",   # Catalog number
+        "media",           # Media type
         "replaygain_track_gain",  # ReplayGain
         "replaygain_track_peak",
         "replaygain_album_gain",
@@ -612,14 +612,14 @@ class AudioFile:
     
     def __init__(self, file_path: str):
         """
-        오디오 파일 초기화
+        Initialize audio file
         
         Args:
-            file_path: 오디오 파일 경로
+            file_path: Audio file path
         """
         self._file_path = os.path.abspath(file_path)
         self._audio = None
-        self._audio_raw = None  # easy=False 버전
+        self._audio_raw = None  # easy=False version
         self._modified_tags: Dict[str, Any] = {}
         self._file_info: Optional[FileInfo] = None
         self._audio_info: Optional[AudioInfo] = None
@@ -629,8 +629,8 @@ class AudioFile:
         self._load()
     
     def _load(self):
-        """파일 로드"""
-        # 파일 정보 수집
+        """Load file"""
+        # Collect file info
         self._file_info = FileInfo(
             path=self._file_path,
             filename=os.path.basename(self._file_path),
@@ -641,7 +641,7 @@ class AudioFile:
         if self._file_info.exists:
             self._file_info.size = os.path.getsize(self._file_path)
         
-        # 포맷 결정
+        # Determine format
         ext = self._file_info.extension
         format_map = {
             ".mp3": AudioFormat.MP3,
@@ -656,33 +656,33 @@ class AudioFile:
         self._format = format_map.get(ext, AudioFormat.UNKNOWN)
         
         if not self._file_info.exists:
-            self._error = "파일이 존재하지 않습니다"
+            self._error = "File does not exist"
             return
         
-        # mutagen으로 파일 로드
+        # Load file with mutagen
         try:
             from mutagen import File
             
-            # Easy 모드 (공통 태그 접근용)
+            # Easy mode (for common tag access)
             self._audio = File(self._file_path, easy=True)
             
-            # Raw 모드 (앨범 아트 등 접근용)
+            # Raw mode (for album art access, etc.)
             self._audio_raw = File(self._file_path, easy=False)
             
             if self._audio is None:
-                self._error = "지원되지 않는 오디오 형식입니다"
+                self._error = "Unsupported audio format"
                 return
             
-            # 오디오 정보 수집
+            # Collect audio info
             self._load_audio_info()
             
         except ImportError:
-            self._error = "mutagen 라이브러리가 설치되지 않았습니다. pip install mutagen"
+            self._error = "mutagen library not installed. pip install mutagen"
         except Exception as e:
             self._error = str(e)
     
     def _load_audio_info(self):
-        """오디오 기술 정보 로드"""
+        """Load audio technical information"""
         if self._audio is None or not hasattr(self._audio, 'info'):
             return
         
@@ -699,51 +699,51 @@ class AudioFile:
     
     @property
     def is_valid(self) -> bool:
-        """파일이 유효한지 확인"""
+        """Check if file is valid"""
         return self._audio is not None and self._error is None
     
     @property
     def error(self) -> Optional[str]:
-        """에러 메시지"""
+        """Error message"""
         return self._error
     
     @property
     def file_info(self) -> FileInfo:
-        """파일 시스템 정보"""
+        """File system information"""
         return self._file_info
     
     @property
     def audio_info(self) -> Optional[AudioInfo]:
-        """오디오 기술 정보"""
+        """Audio technical information"""
         return self._audio_info
     
     @property
     def format(self) -> AudioFormat:
-        """오디오 포맷"""
+        """Audio format"""
         return self._format
     
     @property
     def path(self) -> str:
-        """파일 경로"""
+        """File path"""
         return self._file_path
     
-    # ==================== 태그 읽기/쓰기 (Property) ====================
+    # ==================== Tag Read/Write (Property) ====================
     
     def _get_tag(self, tag_name: str, sanitize: bool = True) -> str:
         """
-        태그 값 가져오기 (내부용)
+        Get tag value (internal use)
         
         Args:
-            tag_name: 태그 이름
-            sanitize: 값 정제 여부 (기본: True)
+            tag_name: Tag name
+            sanitize: Whether to sanitize value (default: True)
         
         Returns:
-            태그 값 (빈 문자열 가능)
+            Tag value (may be empty string)
         """
         if self._audio is None:
             return ""
         
-        # 수정된 값이 있으면 그것을 반환
+        # Return modified value if exists
         if tag_name in self._modified_tags:
             value = self._modified_tags[tag_name]
         else:
@@ -752,13 +752,13 @@ class AudioFile:
             except Exception:
                 return ""
         
-        # 기본 정제
+        # Basic sanitization
         result = TagSanitizer.sanitize_string(value)
         
         if not sanitize:
             return result
         
-        # 태그별 특수 정제
+        # Tag-specific sanitization
         tag_lower = tag_name.lower()
         
         if tag_lower in ("tracknumber", "discnumber"):
@@ -772,19 +772,19 @@ class AudioFile:
     
     def _set_tag(self, tag_name: str, value: Any):
         """
-        태그 값 설정 (내부용)
+        Set tag value (internal use)
         
         Args:
-            tag_name: 태그 이름
-            value: 설정할 값 (None, 빈 문자열 허용)
+            tag_name: Tag name
+            value: Value to set (None, empty string allowed)
         """
-        # None이나 빈 값은 빈 문자열로 저장 (삭제용)
+        # Store empty string for None or empty values (for deletion)
         if TagSanitizer.is_empty(value):
             self._modified_tags[tag_name] = ""
         else:
             self._modified_tags[tag_name] = TagSanitizer.sanitize_string(value)
     
-    # 주요 태그들을 Property로 제공
+    # Main tags as Properties
     @property
     def title(self) -> str:
         return self._get_tag("title")
@@ -823,30 +823,30 @@ class AudioFile:
     
     @date.setter
     def date(self, value: str):
-        # 날짜 포맷 정규화 (YYYY-MM-DD)
+        # Normalize date format (YYYY-MM-DD)
         normalized = DateFormatter.normalize(value)
         self._set_tag("date", normalized)
     
     @property
     def date_raw(self) -> str:
-        """정규화되지 않은 원본 date 값"""
+        """Non-normalized original date value"""
         return self._get_tag("date")
     
     @property
     def year(self) -> str:
-        """date에서 연도만 추출 (YYYY)"""
+        """Extract year from date (YYYY)"""
         date_val = self._get_tag("date")
         extracted = DateFormatter.extract_year(date_val)
         return str(extracted) if extracted else date_val
     
     @year.setter
     def year(self, value: str):
-        # 연도만 설정 (기존 월/일 정보 유지 안함)
+        # Set year only (does not preserve existing month/day)
         self.date = value
     
     @property
     def year_int(self) -> Optional[int]:
-        """date에서 연도를 정수로 추출"""
+        """Extract year from date as integer"""
         return DateFormatter.extract_year(self._get_tag("date"))
     
     @property
@@ -855,7 +855,7 @@ class AudioFile:
     
     @genre.setter
     def genre(self, value: str):
-        # 장르 정규화 (ID3v1 숫자 형식 처리)
+        # Normalize genre (handle ID3v1 numeric format)
         normalized = TagSanitizer.sanitize_genre(value)
         self._set_tag("genre", normalized)
     
@@ -865,27 +865,27 @@ class AudioFile:
     
     @tracknumber.setter
     def tracknumber(self, value: str):
-        # 트랙 번호 정규화 ("01/10" -> "1/10")
+        # Normalize track number ("01/10" -> "1/10")
         normalized = TagSanitizer.sanitize_track_number(value)
         self._set_tag("tracknumber", normalized)
     
     @property
     def track(self) -> int:
-        """트랙 번호를 정수로 (전체 트랙 수 제외)"""
+        """Track number as integer (excluding total tracks)"""
         tn = self._get_tag("tracknumber")
         if not tn:
             return 0
-        # "1/10" 형식에서 첫 번째 숫자만
+        # Get first number from "1/10" format
         match = re.match(r'^(\d+)', tn)
         return int(match.group(1)) if match else 0
     
     @property
     def total_tracks(self) -> int:
-        """전체 트랙 수 (tracknumber에서 추출)"""
+        """Total tracks (extracted from tracknumber)"""
         tn = self._get_tag("tracknumber")
         if not tn:
             return 0
-        # "1/10" 형식에서 두 번째 숫자
+        # Get second number from "1/10" format
         match = re.match(r'^\d+\s*/\s*(\d+)$', tn)
         return int(match.group(1)) if match else 0
     
@@ -895,13 +895,13 @@ class AudioFile:
     
     @discnumber.setter
     def discnumber(self, value: str):
-        # 디스크 번호 정규화
+        # Normalize disc number
         normalized = TagSanitizer.sanitize_track_number(value)
         self._set_tag("discnumber", normalized)
     
     @property
     def disc(self) -> int:
-        """디스크 번호를 정수로"""
+        """Disc number as integer"""
         dn = self._get_tag("discnumber")
         if not dn:
             return 0
@@ -938,13 +938,13 @@ class AudioFile:
     
     @bpm.setter
     def bpm(self, value: str):
-        # BPM 정규화 (숫자만)
+        # Normalize BPM (numbers only)
         normalized = TagSanitizer.sanitize_bpm(value)
         self._set_tag("bpm", normalized)
     
     @property
     def bpm_int(self) -> int:
-        """BPM을 정수로"""
+        """BPM as integer"""
         bpm_str = self._get_tag("bpm")
         if not bpm_str:
             return 0
@@ -955,46 +955,46 @@ class AudioFile:
     
     @property
     def compilation(self) -> str:
-        """컴필레이션 앨범 여부 ("1" 또는 "0" 또는 "")"""
+        """Compilation album flag ("1" or "0" or "")"""
         return self._get_tag("compilation")
     
     @compilation.setter
     def compilation(self, value: Any):
-        # Boolean 값 정규화
+        # Normalize boolean value
         normalized = TagSanitizer.sanitize_boolean(value)
         self._set_tag("compilation", normalized)
     
     @property
     def is_compilation(self) -> bool:
-        """컴필레이션 앨범 여부 (boolean)"""
+        """Compilation album flag (boolean)"""
         return TagSanitizer.to_bool(self._get_tag("compilation")) == True
     
     @is_compilation.setter
     def is_compilation(self, value: bool):
         self.compilation = value
     
-    # ==================== 태그 API ====================
+    # ==================== Tag API ====================
     
     def get_tag(self, tag_name: str) -> str:
         """
-        특정 태그 값 가져오기
+        Get specific tag value
         
         Args:
-            tag_name: 태그 이름 (예: "title", "artist", "album")
+            tag_name: Tag name (e.g., "title", "artist", "album")
         
         Returns:
-            태그 값 (없으면 빈 문자열)
+            Tag value (empty string if not found)
         """
         return self._get_tag(tag_name)
     
     def set_tag(self, tag_name: str, value: Any, normalize: bool = True):
         """
-        특정 태그 값 설정
+        Set specific tag value
         
         Args:
-            tag_name: 태그 이름
-            value: 설정할 값 (None, 빈 값 허용)
-            normalize: 태그별 정규화 여부 (기본: True)
+            tag_name: Tag name
+            value: Value to set (None, empty value allowed)
+            normalize: Whether to apply tag-specific normalization (default: True)
         """
         if normalize:
             value = self._normalize_tag_value(tag_name, value)
@@ -1003,28 +1003,28 @@ class AudioFile:
     
     def _normalize_tag_value(self, tag_name: str, value: Any) -> str:
         """
-        태그 값을 정규화
+        Normalize tag value
         
         Args:
-            tag_name: 태그 이름
-            value: 원본 값
+            tag_name: Tag name
+            value: Original value
         
         Returns:
-            정규화된 값
+            Normalized value
         """
         tag_lower = tag_name.lower()
         
-        # Boolean 태그는 별도 처리 (빈 문자열도 의미 있을 수 있음)
+        # Boolean tags handled separately (empty string may be meaningful)
         if tag_lower == "compilation":
             return TagSanitizer.sanitize_boolean(value)
         
-        # 기본 문자열 정제
+        # Basic string sanitization
         value = TagSanitizer.sanitize_string(value)
         
         if not value:
             return ""
         
-        # 태그별 정규화
+        # Tag-specific normalization
         if tag_lower == "date":
             return DateFormatter.normalize(value)
         elif tag_lower in ("tracknumber", "discnumber"):
@@ -1038,23 +1038,23 @@ class AudioFile:
     
     def get_tags(self, tag_names: List[str]) -> Dict[str, str]:
         """
-        여러 태그 값 가져오기
+        Get multiple tag values
         
         Args:
-            tag_names: 태그 이름 리스트
+            tag_names: List of tag names
         
         Returns:
-            {태그이름: 값} 딕셔너리
+            {tag_name: value} dictionary
         """
         return {name: self._get_tag(name) for name in tag_names}
     
     def set_tags(self, tags: Dict[str, Any], normalize: bool = True):
         """
-        여러 태그 값 한번에 설정
+        Set multiple tag values at once
         
         Args:
-            tags: {태그이름: 값} 딕셔너리 (None, 빈 값 허용)
-            normalize: 태그별 정규화 여부 (기본: True)
+            tags: {tag_name: value} dictionary (None, empty values allowed)
+            normalize: Whether to apply tag-specific normalization (default: True)
         """
         for name, value in tags.items():
             if normalize:
@@ -1063,23 +1063,23 @@ class AudioFile:
     
     def get_all_tags(self) -> Dict[str, str]:
         """
-        모든 태그 가져오기
+        Get all tags
         
         Returns:
-            {태그이름: 값} 딕셔너리
+            {tag_name: value} dictionary
         """
         if self._audio is None:
             return {}
         
         result = {}
         
-        # Easy 모드에서 사용 가능한 모든 태그 수집
+        # Collect all tags available in Easy mode
         for tag_name in self.COMMON_TAGS:
             value = self._get_tag(tag_name)
-            if value:  # 값이 있는 것만
+            if value:  # Only if value exists
                 result[tag_name] = value
         
-        # 실제로 파일에 있는 태그도 확인
+        # Also check tags actually in the file
         try:
             for key in self._audio.keys():
                 if key not in result:
@@ -1093,10 +1093,10 @@ class AudioFile:
     
     def get_raw_tags(self) -> Dict[str, Any]:
         """
-        Raw 태그 데이터 가져오기 (포맷별 원본 태그)
+        Get raw tag data (format-specific original tags)
         
         Returns:
-            원본 태그 딕셔너리
+            Original tag dictionary
         """
         if self._audio_raw is None:
             return {}
@@ -1106,14 +1106,14 @@ class AudioFile:
         except:
             return {}
     
-    # ==================== 앨범 아트 ====================
+    # ==================== Album Art ====================
     
     def get_album_art(self) -> Optional[AlbumArt]:
         """
-        앨범 아트 가져오기
+        Get album art
         
         Returns:
-            AlbumArt 객체 또는 None
+            AlbumArt object or None
         """
         if self._audio_raw is None:
             return None
@@ -1181,11 +1181,11 @@ class AudioFile:
     
     def set_album_art(self, image_data: bytes, mime_type: str = "image/jpeg"):
         """
-        앨범 아트 설정
+        Set album art
         
         Args:
-            image_data: 이미지 바이너리 데이터
-            mime_type: MIME 타입 (기본: image/jpeg)
+            image_data: Image binary data
+            mime_type: MIME type (default: image/jpeg)
         """
         if self._audio_raw is None:
             return
@@ -1195,7 +1195,7 @@ class AudioFile:
             if self._format == AudioFormat.MP3:
                 from mutagen.id3 import ID3, APIC
                 
-                # 기존 APIC 제거
+                # Remove existing APIC
                 tags = self._audio_raw.tags
                 if tags:
                     tags.delall("APIC")
@@ -1230,7 +1230,7 @@ class AudioFile:
             pass
     
     def remove_album_art(self):
-        """앨범 아트 제거"""
+        """Remove album art"""
         if self._audio_raw is None:
             return
         
@@ -1251,18 +1251,18 @@ class AudioFile:
     
     def set_album_art_from_file(self, image_path: str) -> bool:
         """
-        이미지 파일에서 앨범 아트 설정 (Front Cover)
+        Set album art from image file (Front Cover)
         
         Args:
-            image_path: 이미지 파일 경로 (jpg, png, gif, webp 지원)
+            image_path: Image file path (supports jpg, png, gif, webp)
         
         Returns:
-            성공 여부
+            Success status
         """
         if not os.path.exists(image_path):
             return False
         
-        # MIME 타입 결정
+        # Determine MIME type
         ext = os.path.splitext(image_path)[1].lower()
         mime_map = {
             ".jpg": "image/jpeg",
@@ -1286,20 +1286,20 @@ class AudioFile:
     
     def save_album_art_to_file(self, output_path: str) -> bool:
         """
-        앨범 아트를 파일로 저장
+        Save album art to file
         
         Args:
-            output_path: 저장할 파일 경로
-                        확장자 없으면 MIME 타입에 따라 자동 추가
+            output_path: Output file path
+                        Extension added automatically based on MIME type if missing
         
         Returns:
-            성공 여부
+            Success status
         """
         album_art = self.get_album_art()
         if album_art is None:
             return False
         
-        # 확장자가 없으면 MIME 타입에 따라 추가
+        # Add extension based on MIME type if missing
         _, ext = os.path.splitext(output_path)
         if not ext:
             ext_map = {
@@ -1319,15 +1319,15 @@ class AudioFile:
             return False
     
     def has_album_art(self) -> bool:
-        """앨범 아트가 있는지 확인"""
+        """Check if album art exists"""
         return self.get_album_art() is not None
     
     def get_album_art_info(self) -> Optional[Dict[str, Any]]:
         """
-        앨범 아트 정보만 가져오기 (데이터 제외)
+        Get album art info only (excluding data)
         
         Returns:
-            앨범 아트 정보 딕셔너리 또는 None
+            Album art info dictionary or None
         """
         album_art = self.get_album_art()
         if album_art is None:
@@ -1335,15 +1335,15 @@ class AudioFile:
         
         info = album_art.to_dict()
         
-        # 이미지 크기 분석 시도
+        # Try to analyze image size
         try:
-            # PIL 없이 기본적인 이미지 크기 파싱
+            # Basic image size parsing without PIL
             data = album_art.data
             
             # JPEG
             if data[:2] == b'\xff\xd8':
                 info["format"] = "JPEG"
-                # JPEG 크기 파싱은 복잡하므로 생략
+                # JPEG size parsing is complex, skipped
             # PNG
             elif data[:8] == b'\x89PNG\r\n\x1a\n':
                 info["format"] = "PNG"
@@ -1378,40 +1378,40 @@ class AudioFile:
     
     @property
     def album_art_data(self) -> Optional[bytes]:
-        """앨범 아트 바이너리 데이터"""
+        """Album art binary data"""
         art = self.get_album_art()
         return art.data if art else None
     
     @property
     def album_art_mime_type(self) -> Optional[str]:
-        """앨범 아트 MIME 타입"""
+        """Album art MIME type"""
         art = self.get_album_art()
         return art.mime_type if art else None
     
-    # ==================== 저장 ====================
+    # ==================== Save ====================
     
     def save(self) -> bool:
         """
-        변경사항 저장
+        Save changes
         
         Returns:
-            성공 여부
+            Success status
         """
         if self._audio is None:
             return False
         
         try:
-            # 수정된 태그 적용
+            # Apply modified tags
             for tag_name, value in self._modified_tags.items():
                 if value:
                     self._audio[tag_name] = value
                 elif tag_name in self._audio:
                     del self._audio[tag_name]
             
-            # Easy 태그 저장
+            # Save Easy tags
             self._audio.save()
             
-            # Raw 태그 저장 (앨범 아트 등)
+            # Save Raw tags (album art, etc.)
             if self._audio_raw:
                 self._audio_raw.save()
             
@@ -1423,17 +1423,17 @@ class AudioFile:
             return False
     
     def has_changes(self) -> bool:
-        """변경사항이 있는지 확인"""
+        """Check if there are modifications"""
         return len(self._modified_tags) > 0
     
-    # ==================== 유틸리티 ====================
+    # ==================== Utilities ====================
     
     def to_dict(self) -> Dict[str, Any]:
         """
-        모든 정보를 딕셔너리로 변환
+        Convert all info to dictionary
         
         Returns:
-            전체 정보 딕셔너리
+            Full info dictionary
         """
         result = {
             "file_info": self._file_info.to_dict() if self._file_info else {},
@@ -1444,7 +1444,7 @@ class AudioFile:
             "tags": self.get_all_tags(),
         }
         
-        # 앨범 아트 정보
+        # Album art info
         album_art = self.get_album_art()
         result["album_art"] = album_art.to_dict() if album_art else None
         
@@ -1459,30 +1459,30 @@ class AudioFile:
         return f"AudioFile: {self._file_info.filename} [{self.artist} - {self.title}]"
 
 
-# ==================== 편의 함수 ====================
+# ==================== Convenience Functions ====================
 
 def read_audio_file(file_path: str) -> AudioFile:
     """
-    오디오 파일 읽기 (편의 함수)
+    Read audio file (convenience function)
     
     Args:
-        file_path: 파일 경로
+        file_path: File path
     
     Returns:
-        AudioFile 객체
+        AudioFile object
     """
     return AudioFile(file_path)
 
 
 def read_audio_tags(file_path: str) -> Dict[str, str]:
     """
-    오디오 파일의 모든 태그 읽기 (편의 함수)
+    Read all tags from audio file (convenience function)
     
     Args:
-        file_path: 파일 경로
+        file_path: File path
     
     Returns:
-        태그 딕셔너리
+        Tag dictionary
     """
     audio = AudioFile(file_path)
     return audio.get_all_tags()
@@ -1490,32 +1490,32 @@ def read_audio_tags(file_path: str) -> Dict[str, str]:
 
 def write_audio_tags(file_path: str, tags: Dict[str, Any], normalize: bool = True) -> bool:
     """
-    오디오 파일에 태그 쓰기 (편의 함수)
+    Write tags to audio file (convenience function)
     
     Args:
-        file_path: 파일 경로
-        tags: 태그 딕셔너리 (None, 빈 값 허용)
-        normalize: 태그별 정규화 여부 (기본: True)
+        file_path: File path
+        tags: Tag dictionary (None, empty values allowed)
+        normalize: Whether to apply tag-specific normalization (default: True)
     
     Returns:
-        성공 여부
+        Success status
     """
     audio = AudioFile(file_path)
     audio.set_tags(tags, normalize=normalize)
     return audio.save()
 
 
-# ==================== 앨범 아트 편의 함수 ====================
+# ==================== Album Art Convenience Functions ====================
 
 def get_album_art(file_path: str) -> Optional[AlbumArt]:
     """
-    오디오 파일에서 앨범 아트 가져오기 (편의 함수)
+    Get album art from audio file (convenience function)
     
     Args:
-        file_path: 오디오 파일 경로
+        file_path: Audio file path
     
     Returns:
-        AlbumArt 객체 또는 None
+        AlbumArt object or None
     """
     audio = AudioFile(file_path)
     return audio.get_album_art()
@@ -1523,16 +1523,16 @@ def get_album_art(file_path: str) -> Optional[AlbumArt]:
 
 def set_album_art(audio_path: str, image_path: str) -> bool:
     """
-    오디오 파일에 앨범 아트 설정 (편의 함수)
+    Set album art on audio file (convenience function)
     
-    이미지 파일을 읽어서 오디오 파일의 Front Cover로 설정합니다.
+    Reads image file and sets it as Front Cover on the audio file.
     
     Args:
-        audio_path: 오디오 파일 경로
-        image_path: 이미지 파일 경로
+        audio_path: Audio file path
+        image_path: Image file path
     
     Returns:
-        성공 여부
+        Success status
     """
     audio = AudioFile(audio_path)
     if not audio.set_album_art_from_file(image_path):
@@ -1542,14 +1542,14 @@ def set_album_art(audio_path: str, image_path: str) -> bool:
 
 def save_album_art(audio_path: str, output_path: str) -> bool:
     """
-    오디오 파일에서 앨범 아트 추출하여 저장 (편의 함수)
+    Extract and save album art from audio file (convenience function)
     
     Args:
-        audio_path: 오디오 파일 경로
-        output_path: 저장할 이미지 파일 경로
+        audio_path: Audio file path
+        output_path: Output image file path
     
     Returns:
-        성공 여부
+        Success status
     """
     audio = AudioFile(audio_path)
     return audio.save_album_art_to_file(output_path)
@@ -1557,13 +1557,13 @@ def save_album_art(audio_path: str, output_path: str) -> bool:
 
 def remove_album_art(audio_path: str) -> bool:
     """
-    오디오 파일에서 앨범 아트 제거 (편의 함수)
+    Remove album art from audio file (convenience function)
     
     Args:
-        audio_path: 오디오 파일 경로
+        audio_path: Audio file path
     
     Returns:
-        성공 여부
+        Success status
     """
     audio = AudioFile(audio_path)
     audio.remove_album_art()
@@ -1572,14 +1572,14 @@ def remove_album_art(audio_path: str) -> bool:
 
 def copy_album_art(source_path: str, target_path: str) -> bool:
     """
-    한 오디오 파일에서 다른 오디오 파일로 앨범 아트 복사 (편의 함수)
+    Copy album art from one audio file to another (convenience function)
     
     Args:
-        source_path: 원본 오디오 파일 경로
-        target_path: 대상 오디오 파일 경로
+        source_path: Source audio file path
+        target_path: Target audio file path
     
     Returns:
-        성공 여부
+        Success status
     """
     source = AudioFile(source_path)
     album_art = source.get_album_art()

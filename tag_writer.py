@@ -7,7 +7,7 @@ from mutagen.mp4 import MP4
 from mutagen import File
 
 def write_tags(file_path: str, tags: dict):
-    """음악 파일의 태그를 업데이트합니다."""
+    """Update tags in music file."""
     try:
         ext = file_path.lower().split('.')[-1]
         
@@ -68,7 +68,7 @@ def write_tags(file_path: str, tags: dict):
             audio.save()
         
         else:
-            # 일반적인 mutagen File로 시도
+            # Try generic mutagen File
             audio = File(file_path)
             if audio is not None:
                 if not audio.tags:
